@@ -1,42 +1,44 @@
-# Bot de Avisos Discord
+# Discord Announcement Bot
 
-**Avisos no horário certo. Sem planilha, sem lembrete manual.**
+**Announcements on time. No spreadsheet, no manual reminder.**
 
-Bot para o administrador cadastrar uma mensagem e o horário de disparo. O aviso pode sair **uma vez** ou **todos os dias**, em um ou mais horários.
+A bot for administrators to schedule a message and the time it should fire. The announcement can go out **once** or **every day**, at one or more times.
 
 [![Node >= 22](https://img.shields.io/badge/node-%3E%3D22-77DD77?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![discord.js](https://img.shields.io/badge/discord.js-14-5865F2?logo=discord&logoColor=white)](https://discord.js.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-[Início rápido](#início-rápido) ·
-[Uso](#uso) ·
-[Configuração](#configuração) ·
-[Hospedagem](#hospedagem) ·
-[Solução de problemas](#solução-de-problemas)
+**English** · [Português (BR)](README.pt-BR.md)
+
+[Quick start](#quick-start) ·
+[Usage](#usage) ·
+[Configuration](#configuration) ·
+[Hosting](#hosting) ·
+[Troubleshooting](#troubleshooting)
 
 ---
 
-## Por quê
+## Why
 
-Avisos de reunião, abertura e lembrete costumam depender de alguém lembrar de postar. Este bot guarda a mensagem, o canal e o horário, e dispara sozinho.
+Meeting, opening, and reminder posts usually depend on someone remembering to send them. This bot stores the message, channel, and time, then posts on its own.
 
-- **Só administrador** cria, pausa ou apaga aviso. O bot usa a permissão **Administrador** do Discord.
-- **Diário sem data.** `/aviso diario` pede só mensagem, horário e canal.
-- **Único com data.** `/aviso unico` pede também o dia, no formato `DD/MM/AAAA`.
-- **Fica gravado.** Os avisos sobrevivem a reinício, em SQLite.
+- **Administrators only.** Creating, pausing, or deleting an announcement requires Discord's **Administrator** permission.
+- **Daily without a date.** `/aviso diario` asks only for the message, time, and channel.
+- **One-shot with a date.** `/aviso unico` also asks for the day, in `DD/MM/YYYY` format.
+- **Persisted.** Announcements survive a restart in SQLite.
 
-## Recursos
+## Features
 
-- Comandos slash em português: diário, único, listar, pausar, retomar e excluir.
-- Vários horários no mesmo aviso diário, por exemplo `08:00,12:00,18:00`.
-- Fuso padrão `America/Sao_Paulo`.
-- Persistência local com `node:sqlite`.
-- Serviço `systemd` para deixar o bot ligado em um servidor Ubuntu.
-- Testes unitários do agendamento, da validação e da permissão de canal.
+- Portuguese slash commands: daily, one-shot, list, pause, resume, and delete.
+- Multiple times on the same daily announcement, for example `08:00,12:00,18:00`.
+- Default timezone `America/Sao_Paulo`.
+- Local persistence with `node:sqlite`.
+- `systemd` service to keep the bot running on an Ubuntu server.
+- Unit tests for scheduling, validation, and channel permissions.
 
-## Início rápido
+## Quick start
 
-Requisitos: **Node.js >= 22** e **Git**.
+Requirements: **Node.js >= 22** and **Git**.
 
 ```bash
 git clone https://github.com/WilliamClown/bot_aviso_discord.git
@@ -47,113 +49,113 @@ npm test
 npm start
 ```
 
-No Linux ou macOS, use `cp .env.example .env` no lugar de `copy`.
+On Linux or macOS, use `cp .env.example .env` instead of `copy`.
 
-> **Windows:** se o PowerShell disser `npm.ps1 cannot be loaded because running scripts is disabled`, use `npm.cmd` (`npm.cmd install`, `npm.cmd start`).
+> **Windows:** if PowerShell says `npm.ps1 cannot be loaded because running scripts is disabled`, use `npm.cmd` (`npm.cmd install`, `npm.cmd start`).
 
-### Criar o bot no Discord
+### Create the bot on Discord
 
-1. Abra o [Discord Developer Portal](https://discord.com/developers/applications) e crie uma aplicação.
-2. Em **Bot**, copie o token.
-3. Em **OAuth2 → URL Generator**, marque `bot` e `applications.commands`.
-4. Permissões do bot: `View Channels`, `Send Messages` e `Embed Links`.
-5. Abra a URL gerada e adicione o bot ao servidor.
-6. Copie o **Application ID** e o **ID do servidor**.
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and create an application.
+2. In **Bot**, copy the token.
+3. In **OAuth2 → URL Generator**, enable `bot` and `applications.commands`.
+4. Bot permissions: `View Channels`, `Send Messages`, and `Embed Links`.
+5. Open the generated URL and add the bot to the server.
+6. Copy the **Application ID** and the **server ID**.
 
-Preencha o `.env` com `DISCORD_TOKEN`, `CLIENT_ID` e `GUILD_ID`. O `GUILD_ID` faz os comandos aparecerem na hora.
+Fill `.env` with `DISCORD_TOKEN=seu token aqui`, plus `CLIENT_ID` and `GUILD_ID`. `GUILD_ID` makes the commands show up immediately.
 
-## Uso
+## Usage
 
-Só quem tem permissão de **Administrador** vê e usa estes comandos.
+Only members with the **Administrator** permission can see and use these commands.
 
-| Comando | O que faz |
+| Command | What it does |
 | --- | --- |
-| `/aviso diario` | Cria um aviso que se repete todos os dias, sem data |
-| `/aviso unico` | Cria um aviso único, com data e horário |
-| `/aviso listar` | Lista os avisos do servidor e o ID de cada um |
-| `/aviso pausar` | Pausa um aviso pelo ID |
-| `/aviso retomar` | Retoma um aviso pausado |
-| `/aviso excluir` | Apaga um aviso pelo ID |
+| `/aviso diario` | Creates an announcement that repeats every day, with no date |
+| `/aviso unico` | Creates a one-shot announcement, with date and time |
+| `/aviso listar` | Lists the server announcements and each ID |
+| `/aviso pausar` | Pauses an announcement by ID |
+| `/aviso retomar` | Resumes a paused announcement |
+| `/aviso excluir` | Deletes an announcement by ID |
 
-Aviso diário:
+Daily announcement:
 
 ```
 /aviso diario mensagem: Bom dia, equipe! horario: 08:00,12:00,18:00 canal: #avisos
 ```
 
-Aviso único:
+One-shot announcement:
 
 ```
 /aviso unico mensagem: Reunião às 20h horario: 20:00 data: 25/12/2026 canal: #avisos
 ```
 
-| Script | O que faz |
+| Script | What it does |
 | --- | --- |
-| `npm start` | Sobe o bot |
-| `npm run dev` | Sobe o bot e recarrega ao salvar |
-| `npm run build` | Gera `dist/` |
-| `npm run start:prod` | Sobe a versão compilada |
-| `npm test` | Roda os testes unitários |
-| `npm run typecheck` | Confere os tipos |
+| `npm start` | Starts the bot |
+| `npm run dev` | Starts the bot and reloads on save |
+| `npm run build` | Builds `dist/` |
+| `npm run start:prod` | Starts the compiled version |
+| `npm test` | Runs the unit tests |
+| `npm run typecheck` | Checks types |
 
-Horários usam o fuso `TZ`. Formato da hora: `HH:MM`. Formato da data: `DD/MM/AAAA`.
+Times use the `TZ` timezone. Time format: `HH:MM`. Date format: `DD/MM/YYYY`.
 
-Se o bot estiver desligado na hora de um aviso único, ele ainda envia se voltar em até 1 hora. Depois disso o aviso expira. Aviso diário perdido não é reenviado em lote: o bot agenda o próximo horário futuro.
+If the bot is offline when a one-shot announcement is due, it still sends if it comes back within 1 hour. After that the announcement expires. A missed daily announcement is not replayed in a batch: the bot schedules the next future time.
 
-## Configuração
+## Configuration
 
-Copie `.env.example` para `.env`. O `.env` não entra no Git.
+Copy `.env.example` to `.env`. `.env` is not committed to Git.
 
-| Variável | Efeito |
+| Variable | Effect |
 | --- | --- |
-| `DISCORD_TOKEN` | Token do bot |
+| `DISCORD_TOKEN` | Bot token |
 | `CLIENT_ID` | Application ID |
-| `GUILD_ID` | ID do servidor. Com ele, os comandos aparecem na hora |
-| `TZ` | Fuso dos horários. Padrão: `America/Sao_Paulo` |
-| `DATABASE_PATH` | Caminho do SQLite. Padrão: `data/avisos.db` |
-| `SCHEDULER_INTERVAL_MS` | Intervalo do disparo, em milissegundos. Mínimo: `5000` |
+| `GUILD_ID` | Server ID. With it, commands appear immediately |
+| `TZ` | Timezone for scheduled times. Default: `America/Sao_Paulo` |
+| `DATABASE_PATH` | SQLite path. Default: `data/avisos.db` |
+| `SCHEDULER_INTERVAL_MS` | Dispatch interval, in milliseconds. Minimum: `5000` |
 
-## Hospedagem
+## Hosting
 
-O bot precisa de um processo sempre ligado. Em Ubuntu:
+The bot needs an always-on process. On Ubuntu:
 
 ```bash
 sudo bash deploy/install-node22.sh
 sudo bash deploy/setup-ubuntu.sh
 ```
 
-O serviço `discord-bot-avisos` sobe sozinho depois de reiniciar a máquina. Os avisos ficam em `/opt/discord-bot-avisos/data`.
+The `discord-bot-avisos` service starts automatically after a reboot. Announcements are stored in `/opt/discord-bot-avisos/data`.
 
-Não rode o mesmo token em dois lugares ao mesmo tempo.
+Do not run the same token in two places at the same time.
 
-## Solução de problemas
+## Troubleshooting
 
-- **`/aviso` não aparece:** confira se o bot está online, se `CLIENT_ID` e `GUILD_ID` estão certos e se a sua conta tem **Administrador**. Feche e abra o Discord.
-- **Aviso diário pedindo data:** use `/aviso diario`. A data só existe em `/aviso unico`.
-- **O bot não envia no canal:** permita **Ver canal** e **Enviar mensagens** para o cargo do bot nesse canal.
-- **Nada dispara:** o processo precisa estar rodando. No servidor: `systemctl status discord-bot-avisos`.
+- **`/aviso` does not appear:** check that the bot is online, that `CLIENT_ID` and `GUILD_ID` are correct, and that your account has **Administrator**. Close and reopen Discord.
+- **Daily announcement asking for a date:** use `/aviso diario`. The date exists only on `/aviso unico`.
+- **The bot does not post in the channel:** allow **View Channel** and **Send Messages** for the bot role in that channel.
+- **Nothing fires:** the process must be running. On the server: `systemctl status discord-bot-avisos`.
 
-## Arquitetura
+## Architecture
 
 ```
 Discord ──slash /aviso──► commands.ts ──► SQLite (data/avisos.db)
                                               │
-scheduler (a cada 20s) ◄──────────────────────┘
+scheduler (every 20s) ◄───────────────────────┘
         │
-        └──► canal do servidor
+        └──► server channel
 ```
 
-| Caminho | Papel |
+| Path | Role |
 | --- | --- |
-| `src/discord/` | Comandos, permissões e registro no Discord |
-| `src/domain/` | Validação, horário e próximo disparo |
-| `src/db/` | Persistência SQLite |
-| `src/scheduler/` | Busca avisos vencidos e envia a mensagem |
-| `deploy/` | Instalação do Node 22 e serviço `systemd` |
-| `tests/` | Testes unitários |
+| `src/discord/` | Commands, permissions, and Discord registration |
+| `src/domain/` | Validation, time, and next dispatch |
+| `src/db/` | SQLite persistence |
+| `src/scheduler/` | Finds due announcements and sends the message |
+| `deploy/` | Node 22 install and `systemd` service |
+| `tests/` | Unit tests |
 
-## Segurança
+## Security
 
-- O token fica só no `.env`.
-- Comandos de aviso exigem **Administrador**, e o bot confere de novo na hora de executar.
-- Cada servidor só vê e altera os próprios avisos.
+- The token stays only in `.env`.
+- Announcement commands require **Administrator**, and the bot checks again when the command runs.
+- Each server can only see and change its own announcements.
