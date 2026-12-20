@@ -1,0 +1,18 @@
+[Unit]
+Description=Bot Discord de avisos
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=discordbot
+Group=discordbot
+WorkingDirectory=/opt/discord-bot-avisos
+EnvironmentFile=/opt/discord-bot-avisos/.env
+ExecStart=/usr/local/bin/node /opt/discord-bot-avisos/dist/index.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

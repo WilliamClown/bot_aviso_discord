@@ -1,0 +1,14 @@
+services:
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_PATH: /data/avisos.db
+      TZ: America/Sao_Paulo
+    volumes:
+      - bot-data:/data
+
+volumes:
+  bot-data:

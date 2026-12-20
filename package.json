@@ -1,0 +1,27 @@
+{
+  "name": "discord-bot-avisos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bot Discord de avisos agendados (uma vez ou diário)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "tsx src/index.ts",
+    "start:prod": "node dist/index.js",
+    "test": "tsx --test tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "discord.js": "^14.28.1",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
